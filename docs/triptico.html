@@ -1,0 +1,53 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Tríptico Conectividad WiFi</title><style>
+@page{size:11in 8.5in;margin:0}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#1d2433;font-size:10.5pt}
+.pg{width:11in;height:8.5in;display:flex;page-break-after:always}
+.c{width:33.333%;height:100%;padding:.38in .32in;position:relative;overflow:hidden}
+.c+.c{border-left:1px dashed #ccd}
+h2{color:#1f5fa8;font-size:14pt;margin:0 0 8px;border-bottom:3px solid #d9822b;padding-bottom:4px}
+h3{color:#1f5fa8;font-size:11pt;margin:10px 0 4px}
+p{margin:0 0 7px;line-height:1.38}ul{margin:0 0 8px;padding-left:16px;line-height:1.45}
+img{width:100%;border-radius:6px}
+.portada{background:linear-gradient(160deg,#1f5fa8,#0e2f57);color:#fff;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.portada h1{font-size:25pt;margin:10px 0}.portada .sub{font-size:12pt;opacity:.9}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.kpi div{background:#eef4fb;border-radius:8px;padding:8px;text-align:center}
+.kpi b{display:block;font-size:17pt;color:#1f5fa8}.kpi span{font-size:8.5pt;color:#445}
+code{background:#f1f1f1;padding:1px 4px;border-radius:3px;font-size:9pt}
+.repo{background:#fff6ec;border:2px solid #d9822b;border-radius:10px;padding:10px;text-align:center}
+.small{font-size:8.5pt;color:#556}
+</style></head><body>
+<!-- CARA EXTERIOR: solapa interior | contraportada | portada -->
+<div class="pg">
+<div class="c"><h2>¿Cómo funciona?</h2>
+<p>El ESP32 se conecta a la red Wi-Fi del laboratorio y actúa como <b>servidor UDP</b>. Cada 200 ms empaqueta las lecturas y las envía a la IP del teléfono.</p>
+<h3>Mensaje de telemetría</h3><p><code>D,152,23.0,58,71.4,1010,OK</code></p>
+<ul><li><b>152</b> número de secuencia</li><li><b>23.0</b> temperatura (°C)</li><li><b>58</b> humedad (%)</li><li><b>71.4</b> luz (%)</li><li><b>1010</b> estado de los 4 actuadores</li><li><b>OK</b> estado / error</li></ul>
+<h3>Comandos desde la app</h3><p><code>A2:1</code> enciende el actuador 2 · <code>ALL:0</code> apaga todo · <code>PING:n</code> mide latencia.</p>
+<p>El ESP32 responde <code>ACK,A2,1</code>: la app muestra el estado <b>real</b> del actuador.</p>
+<h3>Prueba de 120 s</h3><img src="figuras/telemetria.png" style="width:88%;display:block;margin:auto"><p class="small">Al tapar el LDR la luz cae de 72 % a 12 %; al acercar la mano al DHT11 suben T y HR.</p>
+</div>
+<div class="c"><h2>Repositorio y video</h2>
+<div class="repo"><img src="figuras/qr_repo.png" style="width:55%"><p style="margin:6px 0 0"><b>github.com/anaescobarj/<br>conectividad-wifi-esp32</b></p></div>
+<h3>Contenido</h3><ul><li><code>firmware/</code> código MicroPython</li><li><code>app/</code> diseño de la app App Inventor</li><li><code>herramientas/</code> simulador y pruebas</li><li><code>datos/</code> mediciones en CSV</li><li><code>docs/</code> informe IEEE y tríptico</li><li><code>video/</code> demostración del sistema</li></ul>
+<p class="small">Universidad Militar Nueva Granada · Ingeniería en Mecatrónica · Laboratorio de Micros · 2026</p></div>
+<div class="c portada"><div class="sub">UNIVERSIDAD MILITAR NUEVA GRANADA</div>
+<h1>Conectividad<br>Wi-Fi</h1><div class="sub">Monitoreo y control remoto con ESP32, UDP y MIT App Inventor</div>
+<img src="figuras/app.png" style="width:52%;margin:18px auto;border-radius:0">
+<div class="sub"><b>Ana Sofía Escobar Jaramillo<br>Carlos Andrés Infante Rocha</b><br>Ingeniería en Mecatrónica · Semestre V</div></div>
+</div>
+<!-- CARA INTERIOR -->
+<div class="pg">
+<div class="c"><h2>Objetivo</h2>
+<p>Diseñar un <b>sistema embebido distribuido</b> que lea dos sensores conectados a un ESP32 y controle cuatro actuadores ON/OFF desde un celular Android, usando <b>UDP</b> sobre Wi-Fi a mínimo <b>4 Hz</b>.</p>
+<h3>Componentes</h3><ul><li>ESP32 DevKit V1 (MicroPython)</li><li>DHT11: temperatura y humedad</li><li>LDR + 10 kΩ: luminosidad</li><li>4 LED (rojo, verde, amarillo, azul) como actuadores ON/OFF</li><li>Teléfono Android + MIT App Inventor</li></ul>
+<img src="figuras/montaje.png"></div>
+<div class="c"><h2>Arquitectura</h2>
+<img src="figuras/bloques.png"><p style="margin-top:8px">El sensado, la red y la interfaz están separados: la app solo envía comandos y muestra lo que el ESP32 reporta.</p>
+<h3>Conexiones</h3><img src="figuras/esquema.png">
+<p class="small">DHT11→GPIO4 · LDR→GPIO34 (ADC1) · LEDs→GPIO 26, 27, 25, 33</p></div>
+<div class="c"><h2>Resultados</h2>
+<div class="kpi"><div><b>5,0 Hz</b><span>telemetría (≥ 4 Hz)</span></div><div><b>16,6 ms</b><span>latencia mediana</span></div><div><b>0,4 %</b><span>pérdida de paquetes</span></div><div><b>99/100</b><span>comandos confirmados</span></div></div>
+<img src="figuras/latencia_hist.png">
+<h3>Conclusiones</h3><ul><li>UDP + ACK = baja latencia con control confiable.</li><li>Formato CSV compacto y fácil de leer en App Inventor.</li><li>Hasta 10 m la pérdida es &lt; 1 %; con muros crece a 7,5 %.</li><li>Ante caída de Wi-Fi, los actuadores pasan a estado seguro.</li></ul></div>
+</div></body></html>

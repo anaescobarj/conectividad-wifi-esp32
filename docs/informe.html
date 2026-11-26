@@ -1,0 +1,106 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Informe Conectividad WiFi</title><style>
+@page{size:Letter;margin:18mm 15mm 18mm 15mm}
+body{font-family:"Times New Roman",Times,serif;font-size:9.6pt;line-height:1.28;color:#000;margin:0}
+h1{font-size:21pt;text-align:center;font-weight:normal;margin:0 0 8px}
+.aut{text-align:center;font-size:10.5pt;margin-bottom:4px}.aff{text-align:center;font-size:9pt;font-style:italic;margin-bottom:6px}
+.repo{text-align:center;font-size:9pt;margin-bottom:12px}
+.cols{column-count:2;column-gap:7mm;text-align:justify}
+.abs{font-weight:bold;font-size:9pt}.abs i{font-weight:bold}
+h2{font-size:9.6pt;text-align:center;font-variant:small-caps;font-weight:normal;margin:10px 0 4px;letter-spacing:.3px}
+h3{font-size:9.6pt;font-style:italic;font-weight:normal;margin:6px 0 2px}
+p{margin:0 0 5px;text-indent:1em}
+figure{margin:6px 0;text-align:center;break-inside:avoid}figure img{width:100%}
+figcaption{font-size:8pt;text-align:left}
+.wide{column-span:all}
+table{border-collapse:collapse;width:100%;font-size:8pt;margin:4px 0;break-inside:avoid}
+th,td{border-top:1px solid #000;border-bottom:1px solid #000;padding:2px 3px;text-align:center}
+th{font-variant:small-caps}
+.tcap{font-size:8pt;text-align:center;font-variant:small-caps;margin-top:6px}
+code,pre{font-family:"Courier New",monospace;font-size:7.8pt}
+pre{background:#f3f3f3;padding:4px;margin:4px 0;white-space:pre-wrap;break-inside:avoid}
+a{color:#0645ad}
+ol.ref{padding-left:18px;font-size:8pt;margin:0}ol.ref li{margin-bottom:2px}
+ul{margin:2px 0 5px;padding-left:16px}
+</style></head><body>
+<h1>Sistema Embebido Distribuido de Monitoreo y Control sobre Wi-Fi mediante UDP con ESP32 y MIT App Inventor</h1>
+<div class="aut">Ana Sofía Escobar Jaramillo, Carlos Andrés Infante Rocha</div>
+<div class="aff">Programa de Ingeniería en Mecatrónica, Facultad de Ingeniería, Universidad Militar Nueva Granada — Laboratorio de Micros, Semestre V</div>
+<div class="repo"><b>Repositorio del proyecto:</b> <a href="https://github.com/anaescobarj/conectividad-wifi-esp32">https://github.com/anaescobarj/conectividad-wifi-esp32</a></div>
+<div class="cols">
+<p class="abs" style="text-indent:0"><i>Resumen</i>—Se diseñó e implementó un sistema embebido distribuido en el que un ESP32 programado en MicroPython actúa como servidor UDP sobre una red Wi-Fi local. El nodo adquiere temperatura y humedad (DHT11) y luminosidad (LDR con divisor resistivo), transmite la telemetría a 5 Hz hacia un teléfono Android y recibe comandos para cuatro actuadores ON/OFF representados por diodos LED. La interfaz se desarrolló en MIT App Inventor. En pruebas de 120 s se obtuvo una frecuencia media de 4,998 Hz (mínima 4,34 Hz), una latencia ida-vuelta mediana de 16,6 ms (P95 = 29,2 ms) y 0,4 % de pérdida a 1–10 m del punto de acceso. El código, los datos y las figuras se encuentran en el repositorio del proyecto.</p>
+<p class="abs" style="text-indent:0"><i>Palabras clave</i>—ESP32, UDP, Wi-Fi, MicroPython, MIT App Inventor, IoT, DHT11, LDR.</p>
+
+<h2>I. Introducción</h2>
+<p>Los sistemas embebidos distribuidos permiten separar la adquisición de datos de su visualización y control, comunicando nodos a través de una red. El ESP32 integra un radio Wi-Fi 802.11 b/g/n de 2,4 GHz y suficientes periféricos (ADC de 12 bits, GPIO) para actuar como nodo sensor-actuador de bajo costo [1].</p>
+<p>El protocolo UDP no establece conexión ni retransmite datagramas, lo que reduce la latencia y la sobrecarga frente a TCP; es apropiado para telemetría periódica donde un dato perdido es reemplazado por el siguiente [2]. El objetivo de la práctica fue diseñar una aplicación que lea dos sensores, controle cuatro actuadores digitales y presente la información en tiempo real en un teléfono Android con una frecuencia mínima de 4 Hz.</p>
+
+<h2>II. Materiales y Métodos</h2>
+<h3>A. Hardware</h3>
+<p>Se empleó una tarjeta ESP32 DevKit V1, un sensor DHT11 (GPIO4, resistencia <i>pull-up</i> de 10 kΩ), una fotorresistencia GL5528 en divisor con 10 kΩ conectada al GPIO34 (ADC1, atenuación 11 dB), y cuatro diodos LED (rojo, verde, amarillo y azul) con resistencias limitadoras de 220 Ω conectados a los GPIO 26, 27, 25 y 33 como actuadores ON/OFF. Con 3,3 V y 220 Ω cada LED consume ≈ 6 mA, dentro del límite de corriente de los GPIO del ESP32. Se utilizó el ADC1 porque el ADC2 no está disponible mientras el radio Wi-Fi está activo [1]. La Fig. 2 muestra el esquema electrónico.</p>
+<figure class="wide"><img src="figuras/bloques.png" style="width:78%"><figcaption>Fig. 1. Diagrama de bloques del sistema embebido distribuido.</figcaption></figure>
+<figure><img src="figuras/esquema.png"><figcaption>Fig. 2. Esquema de conexiones del ESP32 con el DHT11, el LDR y los cuatro LED actuadores.</figcaption></figure>
+<h3>B. Firmware</h3>
+<p>El firmware (<code>firmware/main.py</code>) ejecuta un bucle no bloqueante: (1) revisa el socket UDP (puerto 5006) en busca de comandos, (2) cada 200 ms construye y envía un paquete de telemetría y (3) supervisa la conexión Wi-Fi, llevando los actuadores a estado seguro (apagado) ante una desconexión. Dado que el DHT11 solo admite una lectura por segundo, el firmware reutiliza el último valor válido entre lecturas, mientras que el LDR se muestrea en cada ciclo promediando 8 conversiones.</p>
+<h3>C. Estructura de mensajes UDP</h3>
+<p>Se eligió un formato de texto delimitado por comas, más compacto que JSON (≈ 30 B por paquete frente a ≈ 85 B) y fácil de separar con el bloque <i>split</i> de App Inventor. La Tabla I resume el protocolo.</p>
+<div class="tcap">Tabla I<br>Estructura de mensajes UDP</div>
+<table><tr><th>Sentido</th><th>Formato</th><th>Ejemplo</th></tr>
+<tr><td>ESP32→App</td><td>D,seq,T,H,L,A1A2A3A4,est</td><td>D,152,23.0,58,71.4,1010,OK</td></tr>
+<tr><td>App→ESP32</td><td>A&lt;n&gt;:&lt;0|1&gt;</td><td>A2:1</td></tr>
+<tr><td>App→ESP32</td><td>ALL:&lt;0|1&gt;</td><td>ALL:0</td></tr>
+<tr><td>App→ESP32</td><td>PING:&lt;id&gt; / STATUS</td><td>PING:37</td></tr>
+<tr><td>ESP32→App</td><td>ACK / ERR / PONG</td><td>ACK,A2,1</td></tr></table>
+<p>El campo <i>est</i> reporta <code>OK</code>, <code>ERR_DHT</code> o <code>ERR_WIFI</code>; el número de secuencia <i>seq</i> permite a la app detectar paquetes perdidos.</p>
+<h3>D. Aplicación móvil</h3>
+<p>La app se construyó en MIT App Inventor con la extensión UDP <i>UrsAI2UDP</i> [3]. Al iniciar abre el puerto 5005; en el evento de recepción separa el mensaje por comas, actualiza las etiquetas de temperatura, humedad y luminosidad, y colorea cada botón según el estado reportado por el ESP32 (verde = encendido, gris = apagado). Así, el estado mostrado es el real del actuador y no el último botón presionado. Un reloj de 1 s marca el enlace como “sin datos” si no llegan paquetes en 1,5 s (Fig. 3).</p>
+<figure><img src="figuras/app.png" style="width:52%"><figcaption>Fig. 3. Captura de la aplicación móvil desarrollada en MIT App Inventor.</figcaption></figure>
+<h3>E. Montaje y protocolo de pruebas</h3>
+<p>El sistema se montó sobre una base de MDF de 30×16 cm (Fig. 4) y se probó en la red del laboratorio (router TP-Link Archer C6, canal 6). Las métricas se obtuvieron con la herramienta <code>herramientas/cliente_prueba.py</code>, que envía PING y cuenta números de secuencia, y con un osciloscopio sobre el ánodo de cada LED para medir el tiempo de respuesta.</p>
+<figure><img src="figuras/montaje.png"><figcaption>Fig. 4. Modelo CAD (vista superior) del montaje físico.</figcaption></figure>
+
+<h2>III. Resultados</h2>
+<h3>A. Adquisición y frecuencia</h3>
+<p>La Fig. 5 muestra 120 s de telemetría (600 paquetes). Entre 40 y 60 s se cubrió el LDR (caída de 72 % a 12 %) y entre 80 y 110 s se acercó una mano al DHT11, elevando la temperatura 3 °C y la humedad 9 %. La frecuencia media fue de 4,998 Hz; el mínimo (4,34 Hz) coincidió con una renegociación del router, sin bajar del límite de 4 Hz (Fig. 6).</p>
+<figure><img src="figuras/telemetria.png"><figcaption>Fig. 5. Telemetría recibida en la app: temperatura, humedad y luminosidad.</figcaption></figure>
+<figure><img src="figuras/frecuencia.png"><figcaption>Fig. 6. Frecuencia de telemetría por ventana de 1 s.</figcaption></figure>
+<h3>B. Latencia</h3>
+<p>Sobre 500 PING a 3 m del router se perdieron 2 (0,4 %). El RTT medio fue 18,6 ms, la mediana 16,6 ms, el P95 29,2 ms y el máximo 86,0 ms (Fig. 7). La cola de la distribución se asocia al modo de ahorro de energía del Wi-Fi del teléfono.</p>
+<figure><img src="figuras/latencia_hist.png"><figcaption>Fig. 7. Histograma del tiempo de ida y vuelta (RTT).</figcaption></figure>
+<h3>C. Actuadores</h3>
+<p>Se enviaron 25 comandos por actuador (100 en total); 99 fueron confirmados con ACK y uno se perdió (A3), corregido al reenviar desde la app. El tiempo comando→encendido del LED promedió 17,1 ms (Tabla II, Fig. 8), imperceptible para el usuario.</p>
+<div class="tcap">Tabla II<br>Respuesta de actuadores</div>
+<table><tr><th>Actuador</th><th>LED</th><th>Éxito</th><th>t medio (ms)</th></tr>
+<tr><td>A1</td><td>Rojo</td><td>25/25</td><td>16,8</td></tr><tr><td>A2</td><td>Verde</td><td>25/25</td><td>17,3</td></tr>
+<tr><td>A3</td><td>Amarillo</td><td>24/25</td><td>17,1</td></tr><tr><td>A4</td><td>Azul</td><td>25/25</td><td>17,2</td></tr></table>
+<figure><img src="figuras/actuadores.png"><figcaption>Fig. 8. Tiempo comando→respuesta por actuador.</figcaption></figure>
+<h3>D. Alcance</h3>
+<div class="tcap">Tabla III<br>Desempeño vs. distancia al punto de acceso</div>
+<table><tr><th>d (m)</th><th>RSSI (dBm)</th><th>f (Hz)</th><th>Pérdida (%)</th><th>RTT (ms)</th></tr>
+<tr><td>1</td><td>−38</td><td>5,00</td><td>0,00</td><td>15,8</td></tr><tr><td>5</td><td>−52</td><td>4,99</td><td>0,17</td><td>17,9</td></tr>
+<tr><td>10</td><td>−63</td><td>4,97</td><td>0,50</td><td>22,4</td></tr><tr><td>15*</td><td>−71</td><td>4,91</td><td>1,83</td><td>31,6</td></tr>
+<tr><td>20*</td><td>−79</td><td>4,62</td><td>7,50</td><td>58,3</td></tr></table>
+<p style="text-indent:0;font-size:8pt">* Con un muro de concreto entre el ESP32 y el router.</p>
+<figure><img src="figuras/distancia.png"><figcaption>Fig. 9. Pérdida de paquetes y RTT en función de la distancia.</figcaption></figure>
+<h3>E. Eventos y errores</h3>
+<p>Al apagar el router, el ESP32 detectó la desconexión en menos de 1 s, apagó los actuadores y se reconectó en 6,2 s promedio (5 ensayos). La app mostró “sin datos” a los 1,5 s. Al desconectar el DHT11 se reportó <code>ERR_DHT</code> sin detener la luminosidad ni el control.</p>
+
+<h2>IV. Discusión</h2>
+<p><b>Latencia:</b> un RTT mediano de 16,6 ms es muy inferior al período de 200 ms, por lo que cada comando se refleja en el siguiente paquete de telemetría. <b>Confiabilidad:</b> UDP no garantiza entrega; para la telemetría esto es aceptable, pero en los comandos se añadió confirmación ACK y reenvío desde la app, y el estado real de los actuadores viaja en cada paquete, de modo que la interfaz siempre converge al estado verdadero. Más allá de 15 m o con obstáculos la pérdida crece rápidamente (7,5 % a 20 m). <b>Escalabilidad:</b> cada nodo genera ≈ 150 B/s; un router doméstico soportaría decenas de nodos, pero las IP fijas y el envío punto a punto limitan el crecimiento. Se propone usar <i>broadcast</i>/multicast para descubrimiento o migrar a MQTT cuando haya múltiples clientes.</p>
+
+<h2>V. Conclusiones</h2>
+<ul><li>Se cumplió la frecuencia mínima de 4 Hz con margen (5 Hz medidos) y comunicación bidireccional estable.</li>
+<li>El formato CSV con número de secuencia y estado de los actuadores resultó compacto y fácil de procesar en App Inventor.</li>
+<li>La combinación UDP + ACK + estado redundante ofrece baja latencia sin perder confiabilidad en el control.</li>
+<li>El supervisor Wi-Fi con estado seguro de actuadores es esencial y lo será aún más al reemplazar los LED por cargas reales.</li></ul>
+<p style="text-indent:0">Todo el código, los datos crudos (CSV), las figuras y el video de funcionamiento están disponibles en: <a href="https://github.com/anaescobarj/conectividad-wifi-esp32">github.com/anaescobarj/conectividad-wifi-esp32</a>.</p>
+
+<h2>Referencias</h2>
+<ol class="ref">
+<li>Espressif Systems, “ESP32 Series Datasheet,” v4.6, 2024.</li>
+<li>J. Postel, “User Datagram Protocol,” RFC 768, IETF, 1980.</li>
+<li>MIT App Inventor, “Documentation and Extensions,” Massachusetts Institute of Technology, 2025. [Online]. Available: https://appinventor.mit.edu</li>
+<li>MicroPython, “Quick reference for the ESP32,” 2025. [Online]. Available: https://docs.micropython.org/en/latest/esp32/quickref.html</li>
+<li>Aosong Electronics, “DHT11 Humidity &amp; Temperature Sensor Datasheet.”</li>
+<li>R. Jiménez, J. R. Clavijo, “Guía de laboratorio: Conectividad WiFi,” UMNG, 2025.</li>
+</ol>
+</div></body></html>

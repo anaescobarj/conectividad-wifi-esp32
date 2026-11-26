@@ -1,0 +1,102 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font-family:Arial,Helvetica,sans-serif}
+.d{display:inline-block;background:#fff;padding:10px}
+text{font-family:Arial,Helvetica,sans-serif}
+</style></head><body>
+<!-- DIAGRAMA DE BLOQUES -->
+<div class="d" id="bloques"><svg width="900" height="380" viewBox="0 0 900 380">
+<defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8z" fill="#333"/></marker></defs>
+<g font-size="14">
+<rect x="20" y="40" width="170" height="70" rx="8" fill="#fde7d3" stroke="#d9822b" stroke-width="2"/>
+<text x="105" y="70" text-anchor="middle" font-weight="bold">DHT11</text><text x="105" y="92" text-anchor="middle" font-size="12">Temp. / Humedad</text>
+<rect x="20" y="150" width="170" height="70" rx="8" fill="#fde7d3" stroke="#d9822b" stroke-width="2"/>
+<text x="105" y="180" text-anchor="middle" font-weight="bold">LDR + R 10 kΩ</text><text x="105" y="202" text-anchor="middle" font-size="12">Luminosidad (ADC)</text>
+<rect x="260" y="30" width="240" height="300" rx="10" fill="#dbe8f6" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="380" y="58" text-anchor="middle" font-weight="bold" font-size="16">ESP32 (MicroPython)</text>
+<rect x="280" y="75" width="200" height="40" rx="5" fill="#fff" stroke="#1f5fa8"/><text x="380" y="100" text-anchor="middle" font-size="12">Adquisición (GPIO4 / ADC34)</text>
+<rect x="280" y="125" width="200" height="40" rx="5" fill="#fff" stroke="#1f5fa8"/><text x="380" y="150" text-anchor="middle" font-size="12">Temporizador 200 ms (5 Hz)</text>
+<rect x="280" y="175" width="200" height="40" rx="5" fill="#fff" stroke="#1f5fa8"/><text x="380" y="200" text-anchor="middle" font-size="12">Servidor UDP :5006</text>
+<rect x="280" y="225" width="200" height="40" rx="5" fill="#fff" stroke="#1f5fa8"/><text x="380" y="250" text-anchor="middle" font-size="12">Parser de comandos</text>
+<rect x="280" y="275" width="200" height="40" rx="5" fill="#fff" stroke="#1f5fa8"/><text x="380" y="300" text-anchor="middle" font-size="12">Supervisor Wi-Fi / errores</text>
+<rect x="20" y="260" width="170" height="80" rx="8" fill="#d9efe1" stroke="#2e8b57" stroke-width="2"/>
+<text x="105" y="290" text-anchor="middle" font-weight="bold">4 LED actuadores</text><text x="105" y="312" text-anchor="middle" font-size="12">GPIO 26, 27, 25, 33</text>
+<rect x="560" y="140" width="120" height="80" rx="40" fill="#f3f3f3" stroke="#555" stroke-width="2"/>
+<text x="620" y="175" text-anchor="middle" font-weight="bold">Router</text><text x="620" y="195" text-anchor="middle" font-size="12">Wi-Fi 2.4 GHz</text>
+<rect x="730" y="60" width="150" height="250" rx="18" fill="#efe6f7" stroke="#6a3d9a" stroke-width="2.5"/>
+<text x="805" y="92" text-anchor="middle" font-weight="bold">Android</text>
+<text x="805" y="115" text-anchor="middle" font-size="12">App Inventor</text>
+<text x="805" y="160" text-anchor="middle" font-size="12">Recepción UDP :5005</text>
+<text x="805" y="190" text-anchor="middle" font-size="12">Visualización</text>
+<text x="805" y="220" text-anchor="middle" font-size="12">4 interruptores</text>
+<text x="805" y="250" text-anchor="middle" font-size="12">Indicador de enlace</text>
+</g>
+<g stroke="#333" stroke-width="2" fill="none" marker-end="url(#a)">
+<path d="M190,75 L278,95"/><path d="M190,185 L278,105"/><path d="M278,245 L192,295"/>
+<path d="M500,190 L558,175"/><path d="M682,160 L728,140"/><path d="M728,240 L682,200"/><path d="M558,195 L502,205"/>
+</g>
+<g font-size="11" fill="#333"><text x="505" y="138">D,seq,T,H,L,A,est</text><text x="690" y="135">≥ 4 Hz</text><text x="640" y="262">A&lt;n&gt;:&lt;v&gt;</text><text x="510" y="225">ACK / PONG</text></g>
+</svg></div>
+
+<!-- ESQUEMA ELECTRÓNICO -->
+<div class="d" id="esquema"><svg width="900" height="460" viewBox="0 0 900 460" font-size="13">
+<rect x="330" y="40" width="200" height="380" rx="6" fill="#f5f8fc" stroke="#1f5fa8" stroke-width="2.5"/>
+<text x="430" y="68" text-anchor="middle" font-weight="bold" font-size="16">ESP32 DevKit V1</text>
+<g font-size="12">
+<text x="340" y="110">3V3</text><text x="340" y="150">GPIO4</text><text x="340" y="200">GPIO34 (ADC)</text><text x="340" y="250">GND</text>
+<text x="520" y="160" text-anchor="end">GPIO26</text><text x="520" y="200" text-anchor="end">GPIO27</text><text x="520" y="240" text-anchor="end">GPIO25</text><text x="520" y="280" text-anchor="end">GPIO33</text><text x="520" y="330" text-anchor="end">GND</text>
+</g>
+<g stroke="#222" stroke-width="2" fill="none">
+<!-- DHT -->
+<rect x="60" y="90" width="110" height="80" fill="#fde7d3" stroke="#d9822b"/>
+<path d="M170,105 L330,105"/><path d="M170,145 L330,145"/><path d="M170,160 L240,160 L240,245 L330,245"/>
+<!-- pull-up -->
+<path d="M260,105 L260,115"/><rect x="252" y="115" width="16" height="22" fill="#fff"/><path d="M260,137 L260,145"/>
+<!-- LDR divisor -->
+<path d="M200,105 L200,175"/><rect x="192" y="175" width="16" height="22" fill="#fff"/><circle cx="200" cy="186" r="15"/><path d="M200,197 L200,215"/>
+<path d="M200,195 L330,195"/><path d="M200,215 L200,230"/><rect x="192" y="230" width="16" height="22" fill="#fff"/><path d="M200,252 L200,265 L240,265 L240,245"/>
+<!-- leds --><path d="M530,155 L600,155"/><rect x="600" y="147" width="34" height="16" fill="#fff"/><path d="M634,155 L670,155"/><polygon points="670,145 670,165 690,155" fill="#e63946" stroke="#222"/><path d="M690,145 L690,165"/><path d="M690,155 L820,155"/><path d="M530,195 L600,195"/><rect x="600" y="187" width="34" height="16" fill="#fff"/><path d="M634,195 L670,195"/><polygon points="670,185 670,205 690,195" fill="#2a9d8f" stroke="#222"/><path d="M690,185 L690,205"/><path d="M690,195 L820,195"/><path d="M530,235 L600,235"/><rect x="600" y="227" width="34" height="16" fill="#fff"/><path d="M634,235 L670,235"/><polygon points="670,225 670,245 690,235" fill="#e0a800" stroke="#222"/><path d="M690,225 L690,245"/><path d="M690,235 L820,235"/><path d="M530,275 L600,275"/><rect x="600" y="267" width="34" height="16" fill="#fff"/><path d="M634,275 L670,275"/><polygon points="670,265 670,285 690,275" fill="#1d4ed8" stroke="#222"/><path d="M690,265 L690,285"/><path d="M690,275 L820,275"/><path d="M820,155 L820,345"/><path d="M530,325 L820,325"/><path d="M805,345 L835,345 M811,351 L829,351 M817,357 L823,357"/></g>
+<g font-size="12">
+<text x="115" y="125" text-anchor="middle" font-weight="bold">DHT11</text><text x="115" y="145" text-anchor="middle">VCC · DATA · GND</text>
+<text x="272" y="132">10 kΩ</text>
+<text x="176" y="190" text-anchor="end">LDR GL5528</text><text x="135" y="245">R 10 kΩ</text>
+<text x="617" y="138" text-anchor="middle">220 Ω</text><text x="760" y="120" text-anchor="middle" font-weight="bold">Actuadores ON/OFF</text><text x="697" y="141" fill="#e63946" font-weight="bold">A1 Rojo</text><text x="697" y="181" fill="#2a9d8f" font-weight="bold">A2 Verde</text><text x="697" y="221" fill="#e0a800" font-weight="bold">A3 Amarillo</text><text x="697" y="261" fill="#1d4ed8" font-weight="bold">A4 Azul</text><text x="842" y="350">GND</text>
+<text x="60" y="430" font-size="11" fill="#555">Divisor LDR: Vout = 3.3·R/(R+R_LDR). Rango medido 0.18–2.95 V. LEDs: I ≈ (3.3 − 2.0)/220 ≈ 6 mA por salida. Alimentación por USB.</text>
+</g>
+</svg></div>
+
+<!-- APP MOCKUP -->
+<div class="d" id="app"><div style="width:300px;height:600px;border-radius:30px;background:#111;padding:12px;box-sizing:border-box">
+<div style="background:#f4f6fa;height:100%;border-radius:20px;overflow:hidden;font-size:14px">
+<div style="background:#1f5fa8;color:#fff;padding:14px 16px;font-weight:bold;font-size:16px">ESP32 · Conectividad WiFi</div>
+<div style="padding:10px 14px;font-size:12px;color:#2e8b57">● Conectado a 192.168.1.120:5006 · 5.0 Hz · seq 1532</div>
+<div style="display:flex;gap:8px;padding:0 12px">
+<div style="flex:1;background:#fff;border-radius:10px;padding:10px;text-align:center;box-shadow:0 1px 3px #0002"><div style="font-size:11px;color:#777">Temperatura</div><div style="font-size:24px;font-weight:bold;color:#b33a3a">23 °C</div></div>
+<div style="flex:1;background:#fff;border-radius:10px;padding:10px;text-align:center;box-shadow:0 1px 3px #0002"><div style="font-size:11px;color:#777">Humedad</div><div style="font-size:24px;font-weight:bold;color:#1f5fa8">58 %</div></div>
+</div>
+<div style="margin:8px 12px;background:#fff;border-radius:10px;padding:10px;box-shadow:0 1px 3px #0002"><div style="font-size:11px;color:#777">Luminosidad</div>
+<div style="font-size:22px;font-weight:bold;color:#d9822b">71.4 %</div><div style="height:10px;background:#eee;border-radius:5px"><div style="width:71%;height:100%;background:#d9822b;border-radius:5px"></div></div></div>
+<div style="padding:6px 14px 2px;font-weight:bold;color:#333">Actuadores</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 12px">
+<div style="background:#2e8b57;color:#fff;border-radius:10px;padding:14px;text-align:center"><b>A1 LED rojo</b><br>ENCENDIDO</div>
+<div style="background:#c9ccd3;color:#333;border-radius:10px;padding:14px;text-align:center"><b>A2 LED verde</b><br>APAGADO</div>
+<div style="background:#2e8b57;color:#fff;border-radius:10px;padding:14px;text-align:center"><b>A3 LED amarillo</b><br>ENCENDIDO</div>
+<div style="background:#c9ccd3;color:#333;border-radius:10px;padding:14px;text-align:center"><b>A4 LED azul</b><br>APAGADO</div>
+</div>
+<div style="display:flex;gap:8px;padding:8px 12px"><div style="flex:1;background:#1f5fa8;color:#fff;text-align:center;padding:9px;border-radius:8px">TODOS ON</div><div style="flex:1;background:#555;color:#fff;text-align:center;padding:9px;border-radius:8px">TODOS OFF</div></div>
+<div style="margin:4px 12px;background:#fff;border-radius:8px;padding:8px;font-family:monospace;font-size:10px;color:#444;line-height:1.5">
+21:14:07 ACK,A3,1<br>21:14:05 ACK,A1,1<br>21:13:58 RTT 16.4 ms<br>21:13:41 <span style="color:#b33a3a">ERR_DHT (reintento OK)</span></div>
+</div></div></div>
+
+<!-- MONTAJE (vista superior CAD) -->
+<div class="d" id="montaje"><svg width="760" height="420" viewBox="0 0 760 420" font-size="12">
+<rect x="10" y="10" width="740" height="400" rx="8" fill="#e9e4d8" stroke="#8a7f66" stroke-width="2"/>
+<text x="20" y="32" fill="#5a523f">Base MDF 30 × 16 cm — vista superior (escala 1:2,5)</text>
+<rect x="40" y="60" width="380" height="150" rx="4" fill="#f7f7f7" stroke="#999"/>
+
+<text x="230" y="225" text-anchor="middle" fill="#555">Protoboard 830 puntos</text>
+<rect x="150" y="90" width="150" height="80" rx="3" fill="#1d3557"/><text x="225" y="135" text-anchor="middle" fill="#fff" font-weight="bold">ESP32</text>
+<rect x="300" y="122" width="22" height="16" fill="#aaa"/><text x="318" y="155" fill="#333" font-size="10">USB</text>
+<rect x="60" y="85" width="40" height="55" rx="3" fill="#4ea8de"/><text x="80" y="155" text-anchor="middle">DHT11</text>
+<circle cx="370" cy="190" r="12" fill="#d4a373" stroke="#7a5230"/><text x="370" y="168" text-anchor="middle">LDR</text>
+<rect x="470" y="60" width="250" height="150" rx="4" fill="#f7f7f7" stroke="#999"/><text x="595" y="225" text-anchor="middle" fill="#555">Protoboard auxiliar</text><g stroke-width="3" fill="none"><path d="M300,100 C380,110 440,110 491,110" stroke="#e63946"/><path d="M300,115 C380,130 450,90 549,96" stroke="#2a9d8f"/><path d="M300,130 C390,150 480,80 607,96" stroke="#e0a800"/><path d="M300,150 C400,170 520,70 665,96" stroke="#1d4ed8"/></g><circle cx="505" cy="110" r="14" fill="#e63946" stroke="#333"/><rect x="501" y="130" width="8" height="30" fill="#c8a165" stroke="#7a5230"/><text x="505" y="185" text-anchor="middle">A1</text><circle cx="563" cy="110" r="14" fill="#2a9d8f" stroke="#333"/><rect x="559" y="130" width="8" height="30" fill="#c8a165" stroke="#7a5230"/><text x="563" y="185" text-anchor="middle">A2</text><circle cx="621" cy="110" r="14" fill="#e0a800" stroke="#333"/><rect x="617" y="130" width="8" height="30" fill="#c8a165" stroke="#7a5230"/><text x="621" y="185" text-anchor="middle">A3</text><circle cx="679" cy="110" r="14" fill="#1d4ed8" stroke="#333"/><rect x="675" y="130" width="8" height="30" fill="#c8a165" stroke="#7a5230"/><text x="679" y="185" text-anchor="middle">A4</text><rect x="40" y="260" width="320" height="110" rx="6" fill="#fff" stroke="#999"/><text x="200" y="288" text-anchor="middle" font-weight="bold">Leyenda</text><text x="60" y="313">A1 rojo · A2 verde · A3 amarillo · A4 azul</text><text x="60" y="336">Resistencias de 220 Ω en serie</text><text x="60" y="359">Alimentación y datos por USB</text><rect x="420" y="265" width="300" height="100" rx="6" fill="#2b2d42"/><text x="570" y="305" text-anchor="middle" fill="#fff">Portátil (cable USB)</text><text x="570" y="330" text-anchor="middle" fill="#ccc" font-size="11">Programación y monitoreo serial</text></svg></div>
+</body></html>
